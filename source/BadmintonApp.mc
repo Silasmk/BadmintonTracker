@@ -10,7 +10,7 @@ class BadmintonApp extends Application.AppBase {
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
         var model    = new GameModel();
-        var view     = new StartView(model);
+        var view     = new StartView();
         var delegate = new StartDelegate(model);
         return [view, delegate];
     }

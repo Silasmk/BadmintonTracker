@@ -4,12 +4,27 @@
 
 ## 1. Überblick
 
-Eine eigenständige Connect-IQ-**Watch-App**, die als Badminton-Zähler für **Einzel** (Spieler **A** gegen Spieler **B**) dient. Der gesamte Bildschirm stellt das Spielfeld als längliches **2×2-Raster** dar (oben Hälfte A, unten Hälfte B, das Netz als waagerechte Mittellinie). Der Punktestand steht oben bzw. unten, das aktuelle **Aufschlagfeld** wird hervorgehoben und mit dem Buchstaben des aufschlagenden Spielers (**A**/**B**) beschriftet. Punkte werden über die **Hoch-/Runter-Taste** vergeben.
+Eine eigenständige Connect-IQ-**Watch-App**, die als Badminton-Zähler für ein **4-Spieler-Rotationsspiel** dient. Pro Netzseite (oben / unten) stehen je ein Spieler **a** und ein Spieler **b** — insgesamt also **a1** (oben), **b1** (oben), **a2** (unten), **b2** (unten).
 
-Getroffene Annahmen (bei Bedarf anpassen):
-- **Einzel**, nicht Doppel. Doppel ist als Erweiterung in Abschnitt 9 skizziert.
-- *"Startseite wählen"* wird als **Startaufstellung** interpretiert: vor dem Spiel wählt man, **welcher Spieler zuerst aufschlägt** (und damit faktisch die Startseite). Dafür gibt es eine eigene Startansicht.
+Das Display zeigt das Spielfeld als **2×2-Raster** (Netz = waagerechte Mittellinie). Jede Zelle gehört einem Spieler; die aktuell aufschlagende Zelle wird hervorgehoben und mit dem Kürzel des Aufschlägers beschriftet. Punkte werden über die **Hoch-/Runter-Taste** vergeben.
+
+**Aufschlag-Reihenfolge** (fest, zyklisch):  
+`a1 → a2 → b1 → b2 → a1 → …`  
+Der erste Aufschlag geht immer an **a1** (a startet stets).
+
+Zell-Layout auf dem Display:
+
+```
+┌──────┬──────┐
+│  a1  │  b1  │  ← obere Feldhälfte
+├──────┼──────┤   (Netz)
+│  a2  │  b2  │  ← untere Feldhälfte
+└──────┴──────┘
+```
+
+Getroffene Annahmen:
 - Rally-Point-Zählung bis 21, Sieg mit 2 Punkten Vorsprung, Deckel bei 30 — als **optionale** Regel im Modell vorgesehen, standardmäßig nur reines Zählen ohne Spielende-Logik.
+- Die Punktestände werden **pro Seite** (oben / unten) geführt, also als Teamwertung a-Seite vs. b-Seite.
 
 ## 2. Zielplattform & Rahmenbedingungen
 
@@ -59,50 +74,63 @@ BadmintonCounter/
 ### 4.1 `GameModel`
 Hält den gesamten Zustand und kapselt die Regeln:
 
-- `scoreA`, `scoreB` : Number
-- `server` : `A` oder `B` — der aktuell aufschlagende Spieler
-- `firstServer` : auf der Startseite gewählter Erstaufschläger
+- `scoreTop`, `scoreBottom` : Number — Punkte der oberen (a1/b1) bzw. unteren (a2/b2) Seite
+- `serveIndex` : 0..3 — Index in der festen Reihenfolge `[a1, a2, b1, b2]`; bestimmt den aktuellen Aufschläger und dessen Zelle
 - `history` : Stack der letzten Aktionen für **Undo**
 - optional: `targetScore = 21`, `cap = 30`, `gameOver` : Boolean
 
+Hilfskonstanten:
+```
+SERVE_ORDER = [a1, a2, b1, b2]   // feste Rotation
+```
+
 Kernmethoden:
-- `addPoint(player)` – erhöht den Punktestand des Spielers; in Rally-Zählung wird der **Gewinner des Ballwechsels zum Aufschläger** (`server = player`); legt Eintrag auf `history`.
+- `addPoint(side)` – erhöht `scoreTop` oder `scoreBottom`; in Rally-Zählung wechselt **immer** der Aufschlag zur nächsten Station (`serveIndex = (serveIndex + 1) % 4`), **außer** die gerade aufschlagende Seite hat den Punkt gewonnen — dann **bleibt** der Aufschlag bei ihr (Standard-Badminton); legt Eintrag auf `history`.
+- `currentServer()` – gibt `SERVE_ORDER[serveIndex]` zurück (a1/a2/b1/b2).
+- `serverCell()` – gibt die Display-Zelle (TOP_LEFT / TOP_RIGHT / BOTTOM_LEFT / BOTTOM_RIGHT) des aktuellen Aufschlägers zurück.
 - `undo()` – macht den letzten Punkt rückgängig.
-- `serveSide()` – leitet das Aufschlagfeld aus `server` + dessen Punktestand ab (siehe Abschnitt 6).
-- `reset()` – setzt auf 0:0 zurück, behält die Startaufstellung.
+- `reset()` – setzt auf 0:0 zurück, `serveIndex = 0` (a1 startet).
 
 ## 5. Bildschirm-Layout & Ablauf
 
 ### 5.1 Ansichtsfluss
 ```
-StartView ──[START bestätigt]──▶ GameView ──[lang UP]──▶ Menü (Reset / Startseite)
-   ▲                                                          │
-   └──────────────────[„Startseite wählen"]──────────────────┘
+StartView ──[START bestätigt]──▶ GameView ──[lang UP]──▶ Menü (Reset)
+                                    ▲                         │
+                                    └─────────[Reset]─────────┘
 ```
+Die `StartView` dient nur noch als Willkommensbildschirm / Bestätigung — eine Spielerauswahl entfällt, da **a1 immer als Erster aufschlägt**.
 
 ### 5.2 GameView (240×240, rund)
 - Das Spielfeld füllt mittig den Bildschirm: senkrechtes Rechteck, durch eine waagerechte **Netzlinie** in zwei Hälften geteilt, jede Hälfte zusätzlich senkrecht halbiert → **2×2-Zellen**.
-- **Oben** der Punktestand von A, **unten** der von B (große Zahl-Font, z. B. `FONT_NUMBER_HOT`).
-- Die **Aufschlagzelle** wird farbig gefüllt; darin der Buchstabe **A** oder **B**.
-- Empfohlene Zeichenreihenfolge in `onUpdate(dc)`: Hintergrund löschen → Feldrahmen → Netzlinie → Rasterlinien → Aufschlagzelle füllen → Buchstabe in Zelle → Punktestände oben/unten.
+- Feste Spieler-Zellen: oben-links = **a1**, oben-rechts = **b1**, unten-links = **a2**, unten-rechts = **b2**.
+- **Oben** der Punktestand der oberen Seite, **unten** der der unteren Seite (`FONT_NUMBER_HOT`).
+- Die **Aufschlagzelle** wird farbig gefüllt; darin das Kürzel des Aufschlägers (**a1** / **a2** / **b1** / **b2**) in einem lesbaren Text-Font (kein `FONT_NUMBER_*`, da dieser nur Ziffern enthält).
+- Empfohlene Zeichenreihenfolge in `onUpdate(dc)`: Hintergrund löschen → Feldrahmen → Netzlinie → Rasterlinien → Aufschlagzelle füllen → Kürzel in Zelle → Punktestände oben/unten.
 - Sicherheitsbereich des runden Displays beachten (Zahlen nicht zu weit an den oberen/unteren Rand).
 
-## 6. Badminton-Aufschlaglogik (Einzel)
+## 6. Aufschlaglogik (4-Spieler-Rotation)
 
-Regel (BWF, Einzel): Der **Punktestand des Aufschlägers** bestimmt das Aufschlagfeld — bei **gerader** Zahl von **rechts**, bei **ungerader** von **links** (aus Sicht des Aufschlägers, Blick zum Netz). Der Aufschläger ist in der Rally-Zählung stets der Gewinner des letzten Ballwechsels.
+Die Aufschlagreihenfolge ist **fest vorgegeben** und zyklisch:
 
-Daraus ergibt sich diese Standard-Zuordnung auf das Display (Konvention: A = obere Hälfte mit Blick nach unten, B = untere Hälfte mit Blick nach oben):
+```
+a1 → a2 → b1 → b2 → a1 → …
+```
 
-| Aufschläger | Punktestand des Aufschlägers | Feld (Spielersicht) | Zelle auf dem Display |
-|---|---|---|---|
-| A (oben) | gerade (0, 2, 4 …) | rechts | **oben-links** |
-| A (oben) | ungerade (1, 3, 5 …) | links | **oben-rechts** |
-| B (unten) | gerade (0, 2, 4 …) | rechts | **unten-rechts** |
-| B (unten) | ungerade (1, 3, 5 …) | links | **unten-links** |
+Zuordnung Spieler ↔ Display-Zelle (unveränderlich):
 
-Wichtig: Die Abbildung „rechts/links → Display-Zelle" hängt von der gewählten Blickrichtungs-**Konvention** ab. Die Tabelle oben ist ein konkreter, sinnvoller Standard; bitte einmal am echten Spiel gegenprüfen und die Zuordnung in `serveSide()` an einer Stelle zentral anpassen, falls eure Sicht anders ist. Unveränderlich ist nur: bei jedem eigenen Punkt **wechselt** das Aufschlagfeld die Seite (Parität kippt), und der Rückschläger steht **diagonal gegenüber**.
+| Spieler | Display-Zelle |
+|---|---|
+| a1 | oben-links |
+| b1 | oben-rechts |
+| a2 | unten-links |
+| b2 | unten-rechts |
 
-Bei 0:0 schlägt der auf der Startseite gewählte `firstServer` aus seinem **rechten** Feld auf.
+**Aufschlagwechsel-Regel** (Rally-Point):
+- Gewinnt die **aufschlagende** Seite den Ballwechsel → Punkt für sie, Aufschlag **bleibt** bei ihr (aber der Aufschläger bleibt derselbe Spieler, kein Weiterschalten).
+- Gewinnt die **rückschlagende** Seite → Punkt für sie, Aufschlag wechselt zum **nächsten** Spieler in der Rotation.
+
+Startzustand: `serveIndex = 0` → **a1** schlägt auf (Zelle oben-links). Kein Auswahlbildschirm nötig, da a immer startet.
 
 ## 7. Tastenbelegung (FR245)
 
@@ -127,9 +155,9 @@ Empfehlung: Im `GameDelegate` die rohen Key-Events über `onKey(evt)` mit den `W
 
 - **Spielende-Erkennung**: 21 Punkte, 2 Vorsprung, Deckel 30 → Sieger-Anzeige.
 - **Satz-/Spielzählung** (Best of 3) mit Seitenwechsel.
-- **Doppel**: zwei Spieler pro Seite; die Gerade/Ungerade-Regel gilt für den Punktestand der **aufschlagenden Seite**, plus Spielerrotation beim Aufschlagrecht-Gewinn.
 - **Vibration** beim Erreichen von 20/Spielball.
 - **Verlauf/Historie** des Spiels nach dem Match.
+- **Namenseingabe** für die vier Spieler (a1/a2/b1/b2) über Garmin Connect.
 
 ## 10. Build & Test
 

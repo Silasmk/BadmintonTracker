@@ -10,16 +10,16 @@ class GameDelegate extends WatchUi.BehaviorDelegate {
         _model = model;
     }
 
-    // UP (kurz) → +1 Punkt für Spieler A
+    // UP (kurz) → +1 Punkt für unten (a2/b2)
     function onNextPage() as Boolean {
-        _model.addPoint(GameModel.PLAYER_A);
+        _model.addPoint(GameModel.SIDE_BOTTOM);
         WatchUi.requestUpdate();
         return true;
     }
 
-    // DOWN (kurz) → +1 Punkt für Spieler B
+    // DOWN (kurz) → +1 Punkt für oben (a1/b1)
     function onPreviousPage() as Boolean {
-        _model.addPoint(GameModel.PLAYER_B);
+        _model.addPoint(GameModel.SIDE_TOP);
         WatchUi.requestUpdate();
         return true;
     }
@@ -57,14 +57,12 @@ class OptionsDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             WatchUi.requestUpdate();
         } else if (id.equals("home")) {
-            // Menü schließen, dann zur Startseite zurück
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             WatchUi.popView(WatchUi.SLIDE_DOWN);
         }
     }
 
-    function onBack() as Boolean {
+    function onBack() as Void {
         WatchUi.popView(WatchUi.SLIDE_DOWN);
-        return true;
     }
 }

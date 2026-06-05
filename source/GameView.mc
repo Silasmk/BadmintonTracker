@@ -6,9 +6,13 @@ class GameView extends WatchUi.View {
 
     private var _model as GameModel;
 
-    // Spielfeld-Dimensionen (innerhalb des 240×240 runden Displays)
-    private const FIELD_W as Number = 160;
-    private const FIELD_H as Number = 200;
+    // Spielfeld: hochformat wie ein echtes Badmintonfeld (~1.5:1)
+    private const FIELD_W as Number = 108;
+    private const FIELD_H as Number = 158;
+
+    // Aqua-grüner Untergrund, gelbe Aufschlagzelle
+    private const COLOR_COURT as Number = 0x00BFA5;
+    private const COLOR_SERVE as Number = 0xFFD600;
 
     function initialize(model as GameModel) {
         View.initialize();
@@ -24,46 +28,60 @@ class GameView extends WatchUi.View {
         var fx = cx - FIELD_W / 2;  // linke Feldkante
         var fy = cy - FIELD_H / 2;  // obere Feldkante
 
-        // Hintergrund
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        // Schwarzer Hintergrund
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
-        // Aufschlagzelle farbig hinterlegen
+        // Gesamtes Spielfeld aqua-grün füllen
+        dc.setColor(COLOR_COURT, COLOR_COURT);
+        dc.fillRectangle(fx, fy, FIELD_W, FIELD_H);
+
+        // Aufschlagzelle gelb übermalen
         var cell = _model.serveSide();
-        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_YELLOW);
+        dc.setColor(COLOR_SERVE, COLOR_SERVE);
         _fillCell(dc, cell, fx, fy);
 
-        // Feldrahmen
+        // Feldlinien in weiß
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
         dc.drawRectangle(fx, fy, FIELD_W, FIELD_H);
-
-        // Netzlinie (horizontale Mittellinie)
+        // Netzlinie (Mitte)
         dc.drawLine(fx, cy, fx + FIELD_W, cy);
-
-        // Mittelsenkrechte obere Hälfte
+        // Mittelsenkrechte oben
         dc.drawLine(cx, fy, cx, cy);
-        // Mittelsenkrechte untere Hälfte
+        // Mittelsenkrechte unten
         dc.drawLine(cx, cy, cx, fy + FIELD_H);
-
         dc.setPenWidth(1);
 
-        // Aufschlag-Buchstabe in der aktiven Zelle
-        var serverLabel = (_model.server == GameModel.PLAYER_A) ? "A" : "B";
-        var lx = _cellCenterX(cell, fx);
-        var ly = _cellCenterY(cell, fy);
+        // Spieler-Kürzel in nicht-aufschlagenden Zellen (weiß auf aqua)
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        _drawSmallLabelIfNotServe(dc, GameModel.TOP_LEFT,     fx, fy, cell);
+        _drawSmallLabelIfNotServe(dc, GameModel.TOP_RIGHT,    fx, fy, cell);
+        _drawSmallLabelIfNotServe(dc, GameModel.BOTTOM_LEFT,  fx, fy, cell);
+        _drawSmallLabelIfNotServe(dc, GameModel.BOTTOM_RIGHT, fx, fy, cell);
+
+        // Aufschlag-Kürzel in aktiver Zelle (schwarz auf gelb, groß)
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(lx, ly, Graphics.FONT_NUMBER_MEDIUM, serverLabel,
+        dc.drawText(_cellCenterX(cell, fx), _cellCenterY(cell, fy),
+                    Graphics.FONT_LARGE, _model.serverLabel(),
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Punktestand A (oben, außerhalb des Feldes)
+        // Punktestände (weiß, mittig über/unter dem Feld)
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, fy - 35, Graphics.FONT_NUMBER_HOT, _model.scoreA.toString(),
-                    Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, fy / 2,
+                    Graphics.FONT_NUMBER_HOT, _model.scoreTop.toString(),
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var fieldBottom = fy + FIELD_H;
+        dc.drawText(cx, fieldBottom + (h - fieldBottom) / 2,
+                    Graphics.FONT_NUMBER_HOT, _model.scoreBottom.toString(),
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
 
-        // Punktestand B (unten, außerhalb des Feldes)
-        dc.drawText(cx, fy + FIELD_H + 5, Graphics.FONT_NUMBER_HOT, _model.scoreB.toString(),
-                    Graphics.TEXT_JUSTIFY_CENTER);
+    private function _drawSmallLabelIfNotServe(dc as Graphics.Dc, c as Number, fx as Number, fy as Number, serveCell as Number) as Void {
+        if (c == serveCell) { return; }
+        dc.drawText(_cellCenterX(c, fx), _cellCenterY(c, fy),
+                    Graphics.FONT_SMALL, _model.labelForCell(c),
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function _fillCell(dc as Graphics.Dc, cell as Number, fx as Number, fy as Number) as Void {

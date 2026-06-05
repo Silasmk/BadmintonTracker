@@ -4,11 +4,8 @@ import Toybox.Lang;
 
 class StartView extends WatchUi.View {
 
-    private var _model as GameModel;
-
-    function initialize(model as GameModel) {
+    function initialize() {
         View.initialize();
-        _model = model;
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -19,8 +16,9 @@ class StartView extends WatchUi.View {
         var cy = dc.getHeight() / 2;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, cy - 50, Graphics.FONT_MEDIUM, "Erstaufschläger", Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, cy,      Graphics.FONT_NUMBER_HOT, "A   B",        Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(cx, cy + 55, Graphics.FONT_SMALL, "UP = A  ·  DOWN = B", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, cy - 55, Graphics.FONT_MEDIUM,  "Badminton",          Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, cy - 10, Graphics.FONT_SMALL,   "4-Spieler-Rotation", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, cy + 30, Graphics.FONT_SMALL,   "a1 schlaegt auf",    Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, cy + 65, Graphics.FONT_TINY,    "START druecken",     Graphics.TEXT_JUSTIFY_CENTER);
     }
 }
