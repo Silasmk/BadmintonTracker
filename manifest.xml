@@ -1,0 +1,19 @@
+<iq:manifest xmlns:iq="com.garmin.connectiq" version="3">
+  <iq:application
+      entry="BadmintonApp"
+      id="a3b4c5d6-e7f8-1234-5678-9abcdef01234"
+      launcherIcon="@Drawables.launcher_icon"
+      minApiLevel="3.0.0"
+      name="@Strings.AppName"
+      type="watchapp"
+      version="1.0.0">
+    <iq:products>
+      <iq:product id="fr245"/>
+    </iq:products>
+    <iq:permissions/>
+    <iq:languages>
+      <iq:language>deu</iq:language>
+      <iq:language>eng</iq:language>
+    </iq:languages>
+  </iq:application>
+</iq:manifest>

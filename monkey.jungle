@@ -1,0 +1,8 @@
+project.manifest = manifest.xml
+
+# Quellcode und Ressourcen für fr245
+base.sourcePath = source
+base.resourcePath = resources
+
+fr245.sourcePath = $(base.sourcePath)
+fr245.resourcePath = $(base.resourcePath)

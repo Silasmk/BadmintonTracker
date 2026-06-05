@@ -1,0 +1,8 @@
+<settings>
+    <setting propertyKey="@Properties.firstServer" title="@Strings.SettingsFirstServer">
+        <settingConfig type="list">
+            <listEntry value="0">A</listEntry>
+            <listEntry value="1">B</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

@@ -1,0 +1,11 @@
+# Connect IQ build output
+bin/
+*.iq
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store

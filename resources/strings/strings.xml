@@ -1,0 +1,10 @@
+<strings>
+    <string id="AppName">Badminton</string>
+    <string id="PlayerA">A</string>
+    <string id="PlayerB">B</string>
+    <string id="MenuReset">Neu starten</string>
+    <string id="MenuHome">Startseite</string>
+    <string id="StartTitle">Erstaufschläger</string>
+    <string id="StartHint">UP=A  DOWN=B</string>
+    <string id="SettingsFirstServer">Erstaufschläger</string>
+</strings>
