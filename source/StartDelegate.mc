@@ -10,25 +10,26 @@ class StartDelegate extends WatchUi.BehaviorDelegate {
         _model = model;
     }
 
-    // START/STOP → Spiel starten (a1 schlägt immer zuerst auf)
-    function onSelect() as Boolean {
-        _startGame();
-        return true;
-    }
-
-    // UP oder DOWN → ebenfalls Spiel starten
+    // UP (onNextPage auf FR245) → Oben beginnt
     function onNextPage() as Boolean {
-        _startGame();
+        _startGame(GameModel.SIDE_TOP);
         return true;
     }
 
+    // DOWN (onPreviousPage auf FR245) → Unten beginnt
     function onPreviousPage() as Boolean {
-        _startGame();
+        _startGame(GameModel.SIDE_BOTTOM);
         return true;
     }
 
-    private function _startGame() as Void {
-        _model.reset();
+    // START → Oben beginnt (Standard)
+    function onSelect() as Boolean {
+        _startGame(GameModel.SIDE_TOP);
+        return true;
+    }
+
+    private function _startGame(startSide as Number) as Void {
+        _model.reset(startSide);
         WatchUi.pushView(new GameView(_model), new GameDelegate(_model), WatchUi.SLIDE_UP);
     }
 }

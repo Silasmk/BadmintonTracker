@@ -24,39 +24,24 @@ class GameDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    // BACK/LAP → Undo letzten Punkt
-    function onBack() as Boolean {
-        _model.undo();
-        WatchUi.requestUpdate();
-        return true;
-    }
-
     // UP lang → Optionsmenü
     function onMenu() as Boolean {
         var menu = new WatchUi.Menu2({:title => "Optionen"});
         menu.addItem(new WatchUi.MenuItem("Neu starten", null, "reset", null));
-        menu.addItem(new WatchUi.MenuItem("Startseite",  null, "home",  null));
-        WatchUi.pushView(menu, new OptionsDelegate(_model), WatchUi.SLIDE_UP);
+        WatchUi.pushView(menu, new OptionsDelegate(), WatchUi.SLIDE_UP);
         return true;
     }
 }
 
 class OptionsDelegate extends WatchUi.Menu2InputDelegate {
 
-    private var _model as GameModel;
-
-    function initialize(model as GameModel) {
+    function initialize() {
         Menu2InputDelegate.initialize();
-        _model = model;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as String;
         if (id.equals("reset")) {
-            _model.reset();
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            WatchUi.requestUpdate();
-        } else if (id.equals("home")) {
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             WatchUi.popView(WatchUi.SLIDE_DOWN);
         }

@@ -42,6 +42,8 @@ class GameModel {
         _history      = [] as Array<Dictionary>;
     }
 
+    // startSide = SIDE_TOP (a serves from top) or SIDE_BOTTOM (a serves from bottom)
+
     // Punkt vergeben; side = SIDE_TOP oder SIDE_BOTTOM
     function addPoint(side as Number) as Void {
         _history.add({
@@ -84,11 +86,10 @@ class GameModel {
         bottomSwapped = last["bottomSwapped"] as Boolean;
     }
 
-    // Spielstand zurücksetzen; a1 schlägt wieder auf, alle Positionen zurück
-    function reset() as Void {
+    function reset(startSide as Number) as Void {
         scoreTop      = 0;
         scoreBottom   = 0;
-        serveIndex    = 0;
+        serveIndex    = (startSide == SIDE_BOTTOM) ? 1 : 0;
         topSwapped    = false;
         bottomSwapped = false;
         _history      = [] as Array<Dictionary>;
@@ -96,26 +97,22 @@ class GameModel {
 
     // Display-Zelle des aktuellen Aufschlägers (berücksichtigt Seitenwechsel)
     function serveSide() as Number {
-        if (serveIndex == 0) { return topSwapped    ? TOP_RIGHT    : TOP_LEFT;    }
-        if (serveIndex == 1) { return bottomSwapped ? BOTTOM_RIGHT : BOTTOM_LEFT; }
+        if (serveIndex == 0) { return topSwapped    ? TOP_RIGHT    : TOP_LEFT;     }
+        if (serveIndex == 1) { return bottomSwapped ? BOTTOM_RIGHT : BOTTOM_LEFT;  }
         if (serveIndex == 2) { return topSwapped    ? TOP_LEFT     : TOP_RIGHT;   }
                                return bottomSwapped ? BOTTOM_LEFT  : BOTTOM_RIGHT;
     }
 
-    // Kürzel des aktuellen Aufschlägers: "a1", "a2", "b1" oder "b2"
     function serverLabel() as String {
-        if (serveIndex == 0) { return "a1"; }
-        if (serveIndex == 1) { return "a2"; }
-        if (serveIndex == 2) { return "b1"; }
-        return "b2";
+        return (serveIndex == 0 || serveIndex == 1) ? "a" : "b";
     }
 
-    // Spieler-Kürzel für jede Zelle (berücksichtigt Seitenwechsel)
+    // Layout (no swap): TOP_LEFT=a, TOP_RIGHT=b, BOTTOM_LEFT=b, BOTTOM_RIGHT=a
     function labelForCell(cell as Number) as String {
-        if (cell == TOP_LEFT)     { return topSwapped    ? "b1" : "a1"; }
-        if (cell == TOP_RIGHT)    { return topSwapped    ? "a1" : "b1"; }
-        if (cell == BOTTOM_LEFT)  { return bottomSwapped ? "b2" : "a2"; }
-                                    return bottomSwapped ? "a2" : "b2";
+        if (cell == TOP_LEFT)     { return topSwapped    ? "b" : "a"; }
+        if (cell == TOP_RIGHT)    { return topSwapped    ? "a" : "b"; }
+        if (cell == BOTTOM_LEFT)  { return bottomSwapped ? "b" : "a"; }
+                                    return bottomSwapped ? "a" : "b";
     }
 
     function hasHistory() as Boolean {
