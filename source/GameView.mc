@@ -29,8 +29,7 @@ class GameView extends WatchUi.View {
         var fx = cx - hw;
         var fy = cy - hh;
 
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+        Background.draw(dc);
 
         // Gesamtes Feld aqua-grün mit abgerundeten Ecken
         dc.setColor(COLOR_COURT, Graphics.COLOR_TRANSPARENT);

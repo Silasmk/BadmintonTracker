@@ -9,8 +9,7 @@ class StartView extends WatchUi.View {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.clear();
+        Background.draw(dc);
 
         var cx = dc.getWidth()  / 2;
         var cy = dc.getHeight() / 2;
